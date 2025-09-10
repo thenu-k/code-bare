@@ -46,7 +46,7 @@ config.update("jax_enable_x64", True)
 # os.environ['XLA_FLAGS'] = '--xla_cpu_multi_thread_eigen=true intra_op_parallelism_threads=4'
 
 
-def MCMC_ANALYSIS(mask=None, bins=50, counts=[500, 2500], PDF_link='OTHER\\PDFs-2.npy', writeTo='test'):
+def MCMC_ANALYSIS(mask=None, bins=50, counts=[500, 2500], PDF_link='OTHER\\PDFs-2.npy', ageGridPath='OTHER\\ageData.npy'):
     print('-> Running MCMC analysis')
     def rebin_pdf(pdf, old_edges, new_edges):
         """
@@ -86,7 +86,7 @@ def MCMC_ANALYSIS(mask=None, bins=50, counts=[500, 2500], PDF_link='OTHER\\PDFs-
 
     [nwarm, nsamp] = counts
 
-    arr = np.load('OTHER\\ageData.npy')
+    arr = np.loadtxt(ageGridPath, delimiter=',')
     age, age_err = arr[0], arr[1]  
     edges1 = np.arange(0.1, 8.1, 0.1)  
     edges2 = np.arange(8.2, 20.2, 0.2)  
@@ -99,10 +99,10 @@ def MCMC_ANALYSIS(mask=None, bins=50, counts=[500, 2500], PDF_link='OTHER\\PDFs-
     N = len(age)
     cdf_edges = norm.cdf(bin_edges[None, :], loc=age[:, None], scale=age_err[:, None])
     star_bin_pdfs = cdf_edges[:, 1:] - cdf_edges[:, :-1]  # shape: (N, n_bins)
-    star_bin_pdfs = np.load(PDF_link) 
+    star_bin_pdfs = np.loadtxt(PDF_link, delimiter=',') 
     star_bin_pdfs /= star_bin_pdfs.sum(axis=1, keepdims=True)
     initialAgeDistr = star_bin_pdfs.sum(axis=0)
-    ageGrid = np.load('OTHER\\ageGrid.npy')
+    ageGrid = np.loadtxt(ageGridPath, delimiter=',')
     if mask is not None:
         star_bin_pdfs = star_bin_pdfs[mask]
         
@@ -167,25 +167,25 @@ def MCMC_ANALYSIS(mask=None, bins=50, counts=[500, 2500], PDF_link='OTHER\\PDFs-
 
     bin_pdf = samples["bin_mass"] / model.bin_widths[None, :]
 
-    plt.figure()
+    # plt.figure()
 
     ylow, y, yhigh = np.percentile(bin_pdf, [16, 50, 84], axis=0)
-    plt.errorbar(model.bin_centres, y, yerr=[y - ylow, yhigh - y], capsize=2, label="Reconstruction")
+    # plt.errorbar(model.bin_centres, y, yerr=[y - ylow, yhigh - y], capsize=2, label="Reconstruction")
 
-    plt.axvline(13.787, color="red", linestyle="--", label="Planck 2018")
-    plt.axvline(12.55734859, color="blue", linestyle="--", label="EDE (rough)")
+    # plt.axvline(13.787, color="red", linestyle="--", label="Planck 2018")
+    # plt.axvline(12.55734859, color="blue", linestyle="--", label="EDE (rough)")
 
-    plt.legend()
-    # plt.xlim(np.min(xobs), np.max(xobs))
-    plt.xlabel(r"$\mathrm{Age} ~ [\mathrm{Gyr}]$")
-    plt.ylabel(r"Normalised PDF")
+    # plt.legend()
+    # # plt.xlim(np.min(xobs), np.max(xobs))
+    # plt.xlabel(r"$\mathrm{Age} ~ [\mathrm{Gyr}]$")
+    # plt.ylabel(r"Normalised PDF")
 
-    plt.tight_layout()
-    fname = "OUTPUT\\W5\\reconstruction_"+str(writeTo)+"_BINNED_2.png"
-    print(f"Saving reconstruction plot to `{fname}`.")
-    plt.savefig(fname, dpi=450)
-    plt.close()
+    # plt.tight_layout()
+    # fname = "OUTPUT\\W5\\reconstruction_"+str(writeTo)+"_BINNED_2.png"
+    # print(f"Saving reconstruction plot to `{fname}`.")
+    # plt.savefig(fname, dpi=450)
+    # plt.close()
 
-    return [samples, ll, [model.bin_centres, y]]
+    return [samples, ll, [model.bin_centres, y], mcmc]
 
 

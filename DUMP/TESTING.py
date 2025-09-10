@@ -260,3 +260,7 @@ def allAltHistograms(analysis=None, dataColumns=[], writeTo='TEST', customMask=N
 #             print(f'-> Error in analysis: {e}')  
 #         count2 +=1
 #     print('ALL DONE')
+
+
+def combinePaths(*parts):
+    return os.path.join(*parts)

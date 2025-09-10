@@ -4,3 +4,6 @@ archive.py
 *.xlsx
 *.db
 allData.csv
+/MCMC/
+MCMC/SUMMARY-parallax0_05-ipd1-ebv0-correlation3
+OTHER/PDFs.csv
