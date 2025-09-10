@@ -47,7 +47,7 @@ sys.stdout = buf
 mcmc.print_summary()    
 sys.stdout = sysOut  
 mcmcSummary = buf.getvalue()
-with open(combinePaths(workingMCMCDir, f'SUMMARY-{mcmcOutputSuffix}'), "w") as f:
+with open(combinePaths(workingMCMCDir, f'SUMMARY-{mcmcOutputSuffix}.txt'), "w") as f:
     f.write(mcmcSummary)
 
 
